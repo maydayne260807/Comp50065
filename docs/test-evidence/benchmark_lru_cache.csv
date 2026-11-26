@@ -1,0 +1,2 @@
+workload_size,cache_capacity,cached_total_ms,uncached_total_ms,speedup_x,hit_rate_pct,hits,misses,evictions
+2000,64,5.596,7.112,1.27,87.0,1740,260,196

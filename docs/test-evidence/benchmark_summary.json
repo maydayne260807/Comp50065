@@ -1,0 +1,127 @@
+{
+  "segment_tree_vs_linear": [
+    {
+      "n": 100,
+      "queries": 300,
+      "build_ms": 0.149,
+      "segment_tree_ms": 1.093,
+      "linear_scan_ms": 0.707,
+      "speedup_x": 0.65
+    },
+    {
+      "n": 500,
+      "queries": 300,
+      "build_ms": 0.44,
+      "segment_tree_ms": 1.426,
+      "linear_scan_ms": 2.915,
+      "speedup_x": 2.04
+    },
+    {
+      "n": 2000,
+      "queries": 300,
+      "build_ms": 1.806,
+      "segment_tree_ms": 1.757,
+      "linear_scan_ms": 11.869,
+      "speedup_x": 6.75
+    },
+    {
+      "n": 10000,
+      "queries": 300,
+      "build_ms": 11.196,
+      "segment_tree_ms": 2.345,
+      "linear_scan_ms": 62.82,
+      "speedup_x": 26.79
+    },
+    {
+      "n": 50000,
+      "queries": 300,
+      "build_ms": 50.978,
+      "segment_tree_ms": 2.741,
+      "linear_scan_ms": 317.1,
+      "speedup_x": 115.68
+    }
+  ],
+  "minmax_heap_vs_sort": [
+    {
+      "n": 200,
+      "k": 10,
+      "heap_build_and_query_ms": 0.127,
+      "heap_query_only_ms": 0.031,
+      "full_sort_ms": 0.013
+    },
+    {
+      "n": 1000,
+      "k": 10,
+      "heap_build_and_query_ms": 0.369,
+      "heap_query_only_ms": 0.045,
+      "full_sort_ms": 0.069
+    },
+    {
+      "n": 5000,
+      "k": 10,
+      "heap_build_and_query_ms": 1.631,
+      "heap_query_only_ms": 0.077,
+      "full_sort_ms": 0.433
+    },
+    {
+      "n": 20000,
+      "k": 10,
+      "heap_build_and_query_ms": 6.709,
+      "heap_query_only_ms": 0.152,
+      "full_sort_ms": 2.223
+    },
+    {
+      "n": 50000,
+      "k": 10,
+      "heap_build_and_query_ms": 17.525,
+      "heap_query_only_ms": 0.461,
+      "full_sort_ms": 5.78
+    }
+  ],
+  "backtracking_pruning": [
+    {
+      "teams": 4,
+      "horizon_days": 6,
+      "pruned_success": true,
+      "pruned_nodes": 6,
+      "branches_pruned": 0,
+      "pruned_ms": 0.117,
+      "naive_success": true,
+      "naive_nodes": 6,
+      "naive_ms": 0.02
+    },
+    {
+      "teams": 6,
+      "horizon_days": 10,
+      "pruned_success": true,
+      "pruned_nodes": 324,
+      "branches_pruned": 173,
+      "pruned_ms": 8.884,
+      "naive_success": true,
+      "naive_nodes": 2378,
+      "naive_ms": 6.867
+    },
+    {
+      "teams": 8,
+      "horizon_days": 14,
+      "pruned_success": true,
+      "pruned_nodes": 15372,
+      "branches_pruned": 10374,
+      "pruned_ms": 1046.751,
+      "naive_success": true,
+      "naive_nodes": 33,
+      "naive_ms": 0.125
+    }
+  ],
+  "lru_cache": {
+    "workload_size": 2000,
+    "cache_capacity": 64,
+    "cached_total_ms": 5.596,
+    "uncached_total_ms": 7.112,
+    "speedup_x": 1.27,
+    "hit_rate_pct": 87.0,
+    "hits": 1740,
+    "misses": 260,
+    "evictions": 196
+  }
+}
