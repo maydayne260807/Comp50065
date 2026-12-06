@@ -55,7 +55,7 @@ flowchart TB
 | :--- | :--- |
 | `run.py` | One-command launcher starting FastAPI (`127.0.0.1:8000`) and Streamlit (`localhost:8501`) |
 | `api.py` | FastAPI API Gateway, `verify_token()` Bearer auth, Core Analytics Engine routes, LRU Cache & speed test |
-| `app.py` | Streamlit + Plotly Web App UI (Login/Register gate + 4 tabs) communicating via `httpx` |
+| `app.py` | Streamlit + Plotly Web App UI (Login/Register gate + 3 basketball tabs) communicating via `httpx` |
 | `db.py` | PostgreSQL 17 connection, 4-table DDL, salted SHA-256 auth queries, basketball CRUD & deterministic seeder |
 | `dsa/hash_map.py` | `SimpleHashMap` (Separate Chaining + polynomial rolling hash) for `O(1)` session token verification |
 | `dsa/lru_cache.py` | `LRUCache` (Hash Map + sentinel Doubly Linked List) for `O(1)` `get`, `put`, and LRU eviction (`capacity=20`) |

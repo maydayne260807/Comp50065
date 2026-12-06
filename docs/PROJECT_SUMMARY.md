@@ -63,10 +63,9 @@ flowchart TB
 
 1. Chạy `.\.venv\Scripts\python.exe run.py` (mở sẵn `http://localhost:8501` và `http://127.0.0.1:8000/docs`).
 2. **Login**: Bấm `Quick Coach Login` (`coach / coach123`) $\rightarrow$ giải thích UI vừa gọi `POST /auth/login` lên API Gateway và lưu token vào `SimpleHashMap`.
-3. **Tab 1 (Rolling Stats)**: Chọn 1 cầu thủ $\rightarrow$ `Date Range` $\rightarrow$ chỉ `CACHE MISS` $\rightarrow$ truy vấn lại ra **`CACHE HIT (O(1))`**. Mở form thêm 1 trận mới (`POST /games`) để chứng minh ghi **PostgreSQL** & tự xóa cache.
+3. **Tab 1 (Rolling Stats)**: Chọn 1 cầu thủ $\rightarrow$ `Date Range` $\rightarrow$ chỉ `CACHE MISS` $\rightarrow$ truy vấn lại ra **`CACHE HIT (O(1))`** (nhờ `LRUCache` chạy ngầm ở Backend). Mở form thêm 1 trận mới (`POST /games`) để chứng minh ghi **PostgreSQL** & tự xóa cache.
 4. **Tab 2 (Leaderboard)**: Chọn `K = 5` $\rightarrow$ chỉ `peek_max()`, `peek_min()` và 2 biểu đồ Top-5 / Bottom-5 từ 1 `MinMaxHeap`.
 5. **Tab 3 (Schedule)**: Chọn **6 teams** $\rightarrow$ bấm `Generate Conflict-Free Schedule` $\rightarrow$ 15 trận / 5 vòng / **0 xung đột**.
-6. **Tab 4 (LRU Cache & Speed Test)**: Xem danh sách `MRU → LRU` và bấm `Run Speed Comparison` để giảng viên thấy đường cong $O(\log N)$ vs $O(N)$.
 
 ---
 

@@ -6,18 +6,30 @@ Run the whole system with:
 
 from __future__ import annotations
 
+import os
 from datetime import date
 from typing import Any
 
 import httpx
 import pandas as pd
 import plotly.express as px
-import plotly.graph_objects as go
 import streamlit as st
 
-API_URL = "http://127.0.0.1:8000"
-
 st.set_page_config(page_title="CourtPulse Analytics", page_icon="🏀", layout="wide")
+
+
+def _resolve_api_url() -> str:
+    """Resolve API Gateway URL from Streamlit secrets, env var, or local default."""
+    try:
+        secret_url = st.secrets.get("API_URL")
+        if secret_url:
+            return str(secret_url).rstrip("/")
+    except Exception:
+        pass
+    return os.getenv("API_URL", "http://127.0.0.1:8000").rstrip("/")
+
+
+API_URL = _resolve_api_url()
 
 
 def api_call(
@@ -34,12 +46,15 @@ def api_call(
 
     clean_params = {k: v for k, v in (params or {}).items() if v is not None}
     try:
-        with httpx.Client(timeout=30.0) as client:
+        with httpx.Client(timeout=60.0) as client:
             resp = client.request(
                 method, f"{API_URL}{path}", headers=headers, params=clean_params, json=body
             )
     except httpx.RequestError as exc:
-        st.error(f"Cannot connect to API Gateway at `{API_URL}`. Run `python run.py` first. ({exc})")
+        st.error(
+            f"Cannot connect to API Gateway at `{API_URL}`. "
+            f"If running locally, run `python run.py`; if on Render Free tier, wait ~30s for wake-up and retry. ({exc})"
+        )
         st.stop()
 
     if resp.status_code == 401 and path not in ("/auth/login", "/auth/register"):
@@ -139,12 +154,11 @@ def main() -> None:
         "Core DSA (Hash Map, Segment Tree & Binary Search, Min-Max Heap, Backtracking, LRU Cache) ↔ PostgreSQL 17"
     )
 
-    tab1, tab2, tab3, tab4 = st.tabs(
+    tab1, tab2, tab3 = st.tabs(
         [
             "1. Rolling Stats (Segment Tree)",
             "2. Leaderboard (Min-Max Heap)",
             "3. Schedule (Backtracking)",
-            "4. LRU Cache & Speed Test",
         ]
     )
 
@@ -304,46 +318,6 @@ def main() -> None:
                 st.dataframe(pd.DataFrame(res["fixtures"]), hide_index=True, use_container_width=True)
             else:
                 st.error("Failed to generate a valid schedule.")
-
-    # ------------------------------------------------------------------
-    # TAB 4: LRU CACHE MONITOR & QUICK SPEED TEST
-    # ------------------------------------------------------------------
-    with tab4:
-        st.subheader("LRU Cache Monitor (Hash Map + Doubly Linked List)")
-        m = api_call("GET", "/cache/metrics")
-        c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Cache Size", f"{m['size']} / {m['capacity']}")
-        c2.metric("Hit Rate", f"{m['hit_rate']}%")
-        c3.metric("Hits / Misses", f"{m['hits']} / {m['misses']}")
-        c4.metric("Evictions", m["evictions"])
-
-        keys = m["keys_mru_to_lru"]
-        if keys:
-            df_keys = pd.DataFrame(
-                [
-                    {"Order": "MRU (Newest)" if i == 0 else ("LRU (Oldest)" if i == len(keys) - 1 else f"#{i + 1}"), "Cache Key": k}
-                    for i, k in enumerate(keys)
-                ]
-            )
-            st.dataframe(df_keys, hide_index=True, use_container_width=True)
-        else:
-            st.info("Cache is empty. Open Tab 1 or Tab 2 to populate the LRU Cache.")
-
-        if st.button("Clear LRU Cache"):
-            api_call("POST", "/cache/clear")
-            st.rerun()
-
-        st.divider()
-        st.subheader("Quick Speed Test: Segment Tree O(log N) vs. Linear Scan O(N)")
-        if st.button("Run Speed Comparison", type="primary"):
-            rows = api_call("GET", "/analytics/speed-test")
-            df_bench = pd.DataFrame(rows)
-            fig_b = go.Figure()
-            fig_b.add_trace(go.Scatter(x=df_bench["Dataset Size (N)"], y=df_bench["Segment Tree (ms)"], mode="lines+markers", name="Segment Tree O(log N)", line=dict(color="#F97316", width=3)))
-            fig_b.add_trace(go.Scatter(x=df_bench["Dataset Size (N)"], y=df_bench["Linear Scan (ms)"], mode="lines+markers", name="Linear Scan O(N)", line=dict(color="#38BDF8", width=3, dash="dash")))
-            fig_b.update_layout(template="plotly_dark", title="200 Range Queries: Segment Tree vs. Linear Scan", xaxis_title="N Games", yaxis_title="Time (ms)")
-            st.plotly_chart(fig_b, use_container_width=True)
-            st.dataframe(df_bench, hide_index=True, use_container_width=True)
 
 
 if __name__ == "__main__":

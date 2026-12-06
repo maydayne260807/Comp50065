@@ -86,7 +86,13 @@ def verify_password(password: str, stored_hash: str) -> bool:
 
 
 def get_connection() -> psycopg.Connection:
-    """Open a PostgreSQL connection using credentials from .env."""
+    """Open a PostgreSQL connection using DATABASE_URL (cloud) or local .env fields."""
+    database_url = os.getenv("DATABASE_URL", "").strip()
+    if database_url:
+        if database_url.startswith("postgres://"):
+            database_url = database_url.replace("postgres://", "postgresql://", 1)
+        return psycopg.connect(database_url, row_factory=dict_row)
+
     dsn = (
         f"host={os.getenv('DB_HOST', 'localhost')} "
         f"port={os.getenv('DB_PORT', '5432')} "
