@@ -1,4 +1,0 @@
-teams,horizon_days,pruned_success,pruned_nodes,branches_pruned,pruned_ms,naive_success,naive_nodes,naive_ms
-4,6,True,6,0,0.117,True,6,0.02
-6,10,True,324,173,8.884,True,2378,6.867
-8,14,True,15372,10374,1046.751,True,33,0.125
