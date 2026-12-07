@@ -1,12 +1,3 @@
-"""FastAPI API Gateway + Core Analytics Engine (HTTP / REST JSON).
-
-Architecture mapping:
-- API Gateway:      FastAPI routes + verify_token() Bearer check
-- Auth Service:     SimpleHashMap (O(1) token verification)
-- Analytics Engine: Segment Tree + Binary Search, Min-Max Heap, Backtracking
-- Storage Layer:    PostgreSQL 17 (db.py) + LRUCache (Hash Map + Doubly Linked List)
-"""
-
 from __future__ import annotations
 
 import random
@@ -27,9 +18,8 @@ from dsa.min_max_heap import MinMaxHeap
 from dsa.scheduler import generate_round_robin_schedule, validate_schedule
 from dsa.segment_tree import StatsSegmentTree, find_date_range, linear_range_query
 
-# In-memory DSA services
-sessions = SimpleHashMap(capacity=32)  # Authentication Service -> Hash Map
-cache = LRUCache(capacity=20)          # Cache Service -> Hash Map + Doubly Linked List
+sessions = SimpleHashMap(capacity=32)
+cache = LRUCache(capacity=20)
 
 
 @asynccontextmanager
@@ -48,9 +38,6 @@ app.add_middleware(
 )
 
 
-# ------------------------------------------------------------------
-# API Gateway: Token Verification (O(1) via SimpleHashMap)
-# ------------------------------------------------------------------
 def verify_token(authorization: str = Header(default="")) -> dict[str, Any]:
     if not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Missing Bearer token")
@@ -61,9 +48,6 @@ def verify_token(authorization: str = Header(default="")) -> dict[str, Any]:
     return {"token": token, **user}
 
 
-# ------------------------------------------------------------------
-# Request Models
-# ------------------------------------------------------------------
 class AuthPayload(BaseModel):
     username: str
     password: str
@@ -85,9 +69,6 @@ class SchedulePayload(BaseModel):
     rest_days: int = 2
 
 
-# ------------------------------------------------------------------
-# Health & Authentication Service Routes
-# ------------------------------------------------------------------
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "service": "CourtPulse API Gateway"}
@@ -120,9 +101,6 @@ def logout(current: dict[str, Any] = Depends(verify_token)) -> dict[str, bool]:
     return {"logged_out": True}
 
 
-# ------------------------------------------------------------------
-# Core Data Endpoints (Protected by API Gateway)
-# ------------------------------------------------------------------
 @app.get("/teams")
 def list_teams(_user: dict[str, Any] = Depends(verify_token)) -> list[dict[str, Any]]:
     return db.get_teams()
@@ -143,13 +121,10 @@ def add_game(payload: NewGamePayload, _user: dict[str, Any] = Depends(verify_tok
         payload.rebounds,
         payload.assists,
     )
-    cache.clear()  # Invalidate stale cache after PostgreSQL write
+    cache.clear()
     return {"status": "saved", "cache": "cleared"}
 
 
-# ------------------------------------------------------------------
-# Core Analytics Engine Endpoints (3 DSA Modules + LRU Cache)
-# ------------------------------------------------------------------
 @app.get("/analytics/rolling-stats")
 def rolling_stats(
     player_id: int,
@@ -273,9 +248,6 @@ def speed_test(_user: dict[str, Any] = Depends(verify_token)) -> list[dict[str, 
     return rows
 
 
-# ------------------------------------------------------------------
-# Cache & Auth HashMap Diagnostics
-# ------------------------------------------------------------------
 @app.get("/cache/metrics")
 def cache_metrics(_user: dict[str, Any] = Depends(verify_token)) -> dict[str, Any]:
     return {

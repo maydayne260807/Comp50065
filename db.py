@@ -1,5 +1,3 @@
-"""Simplified PostgreSQL database layer for CourtPulse Analytics (4 tables)."""
-
 from __future__ import annotations
 
 import hashlib
@@ -70,14 +68,12 @@ CREATE INDEX IF NOT EXISTS idx_game_stats_player_date ON game_stats(player_id, g
 
 
 def hash_password(password: str, salt: str | None = None) -> str:
-    """Hash password with SHA-256 + random salt."""
     s = salt or secrets.token_hex(8)
     digest = hashlib.sha256(f"{s}:{password}".encode("utf-8")).hexdigest()
     return f"{s}${digest}"
 
 
 def verify_password(password: str, stored_hash: str) -> bool:
-    """Check plaintext password against stored salted SHA-256 hash."""
     if "$" not in stored_hash:
         return False
     salt, expected = stored_hash.split("$", 1)
@@ -86,7 +82,6 @@ def verify_password(password: str, stored_hash: str) -> bool:
 
 
 def get_connection() -> psycopg.Connection:
-    """Open a PostgreSQL connection using DATABASE_URL (cloud) or local .env fields."""
     database_url = os.getenv("DATABASE_URL", "").strip()
     if database_url:
         if database_url.startswith("postgres://"):
@@ -104,7 +99,6 @@ def get_connection() -> psycopg.Connection:
 
 
 def init_and_seed_db(reset: bool = False) -> dict[str, int]:
-    """Create the 4 simplified tables and insert sample basketball data if empty."""
     with get_connection() as conn:
         with conn.cursor() as cur:
             if reset:
@@ -114,7 +108,6 @@ def init_and_seed_db(reset: bool = False) -> dict[str, int]:
                 )
             cur.execute(SCHEMA_SQL)
 
-            # Seed demo users
             cur.execute("SELECT COUNT(*) AS cnt FROM users")
             if int(cur.fetchone()["cnt"]) == 0:
                 for uname, pwd, role in [("coach", "coach123", "COACH"), ("admin", "admin123", "ADMIN")]:
@@ -123,7 +116,6 @@ def init_and_seed_db(reset: bool = False) -> dict[str, int]:
                         (uname, hash_password(pwd), role),
                     )
 
-            # Seed teams, players, and game_stats
             cur.execute("SELECT COUNT(*) AS cnt FROM teams")
             if int(cur.fetchone()["cnt"]) == 0:
                 rng = random.Random(2026)
@@ -180,11 +172,7 @@ def init_and_seed_db(reset: bool = False) -> dict[str, int]:
     return counts
 
 
-# ------------------------------------------------------------------
-# Authentication Queries
-# ------------------------------------------------------------------
 def authenticate_user(username: str, password: str) -> dict[str, Any] | None:
-    """Verify username and password against PostgreSQL users table."""
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(
@@ -198,7 +186,6 @@ def authenticate_user(username: str, password: str) -> dict[str, Any] | None:
 
 
 def register_user(username: str, password: str, role: str = "COACH") -> dict[str, Any]:
-    """Register a new account in PostgreSQL."""
     clean_user = username.strip()
     if len(clean_user) < 3 or len(password) < 4:
         raise ValueError("Username must be >= 3 chars and password >= 4 chars.")
@@ -217,9 +204,6 @@ def register_user(username: str, password: str, role: str = "COACH") -> dict[str
     return dict(user)
 
 
-# ------------------------------------------------------------------
-# Basketball Data Queries
-# ------------------------------------------------------------------
 def get_teams() -> list[dict[str, Any]]:
     with get_connection() as conn:
         with conn.cursor() as cur:

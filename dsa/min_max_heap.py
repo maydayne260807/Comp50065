@@ -1,15 +1,3 @@
-"""Min-Max Heap (Double-Ended Priority Queue) for Top-K & Bottom-K leaderboards.
-
-Reference: Atkinson et al. (1986), Communications of the ACM.
-
-Time Complexity:
-- Build:                  O(N)
-- peek_min / peek_max:    O(1)
-- insert / extract:       O(log N)
-- get_top_k / bottom_k:   O(N + K log N) non-destructive
-Space Complexity:         O(N)
-"""
-
 from __future__ import annotations
 
 from typing import Any, Callable, Iterable, TypeVar
@@ -18,12 +6,9 @@ T = TypeVar("T")
 
 
 class MinMaxHeap:
-    """Complete binary tree alternating Min levels (even) and Max levels (odd)."""
-
     def __init__(self, items: Iterable[T] = (), key: Callable[[T], Any] | None = None) -> None:
         self._key = key or (lambda x: x)
         self._data: list[T] = list(items)
-        # Floyd bottom-up build in O(N)
         for i in range(len(self._data) // 2 - 1, -1, -1):
             self._trickle_down(i)
 
@@ -36,7 +21,6 @@ class MinMaxHeap:
         return self._key(self._data[i])
 
     def insert(self, item: T) -> None:
-        """Insert item and restore heap property in O(log N)."""
         self._data.append(item)
         self._bubble_up(len(self._data) - 1)
 
@@ -56,7 +40,6 @@ class MinMaxHeap:
         return self._data[1] if self._k(1) >= self._k(2) else self._data[2]
 
     def extract_min(self) -> T:
-        """Remove and return minimum item in O(log N)."""
         if not self._data:
             raise IndexError("Heap is empty")
         result = self._data[0]
@@ -67,7 +50,6 @@ class MinMaxHeap:
         return result
 
     def extract_max(self) -> T:
-        """Remove and return maximum item in O(log N)."""
         n = len(self._data)
         if n == 0:
             raise IndexError("Heap is empty")
@@ -82,13 +64,11 @@ class MinMaxHeap:
         return result
 
     def get_top_k(self, k: int) -> list[T]:
-        """Return Top-K largest items without modifying this heap."""
         copy = MinMaxHeap(key=self._key)
         copy._data = list(self._data)
         return [copy.extract_max() for _ in range(min(k, len(copy)))]
 
     def get_bottom_k(self, k: int) -> list[T]:
-        """Return Bottom-K smallest items without modifying this heap."""
         copy = MinMaxHeap(key=self._key)
         copy._data = list(self._data)
         return [copy.extract_min() for _ in range(min(k, len(copy)))]
@@ -107,7 +87,7 @@ class MinMaxHeap:
     def _trickle_down_min(self, i: int) -> None:
         while 2 * i + 1 < len(self._data):
             m = min(self._descendants(i), key=self._k)
-            if m >= 4 * i + 3:  # Grandchild
+            if m >= 4 * i + 3:
                 if self._k(m) < self._k(i):
                     self._data[i], self._data[m] = self._data[m], self._data[i]
                     parent = (m - 1) // 2
@@ -116,7 +96,7 @@ class MinMaxHeap:
                     i = m
                 else:
                     break
-            else:  # Direct child
+            else:
                 if self._k(m) < self._k(i):
                     self._data[i], self._data[m] = self._data[m], self._data[i]
                 break
@@ -124,7 +104,7 @@ class MinMaxHeap:
     def _trickle_down_max(self, i: int) -> None:
         while 2 * i + 1 < len(self._data):
             m = max(self._descendants(i), key=self._k)
-            if m >= 4 * i + 3:  # Grandchild
+            if m >= 4 * i + 3:
                 if self._k(m) > self._k(i):
                     self._data[i], self._data[m] = self._data[m], self._data[i]
                     parent = (m - 1) // 2
@@ -133,7 +113,7 @@ class MinMaxHeap:
                     i = m
                 else:
                     break
-            else:  # Direct child
+            else:
                 if self._k(m) > self._k(i):
                     self._data[i], self._data[m] = self._data[m], self._data[i]
                 break

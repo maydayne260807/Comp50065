@@ -1,5 +1,3 @@
-"""One-command launcher starting FastAPI API Gateway (:8000) and Streamlit UI (:8501)."""
-
 from __future__ import annotations
 
 import subprocess

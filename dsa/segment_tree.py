@@ -1,13 +1,3 @@
-"""Binary Search and Segment Tree for basketball rolling range statistics.
-
-Time Complexity:
-- Binary Search (find_date_range): O(log N)
-- Segment Tree build:              O(N)
-- Segment Tree range query [L, R]: O(log N)
-- Segment Tree point update:       O(log N)
-Space Complexity:                  O(N)
-"""
-
 from __future__ import annotations
 
 import math
@@ -16,7 +6,6 @@ from typing import Sequence
 
 
 def lower_bound(sorted_values: Sequence, target) -> int:
-    """Binary search for first index where sorted_values[i] >= target. O(log N)."""
     low, high = 0, len(sorted_values)
     while low < high:
         mid = (low + high) // 2
@@ -28,7 +17,6 @@ def lower_bound(sorted_values: Sequence, target) -> int:
 
 
 def upper_bound(sorted_values: Sequence, target) -> int:
-    """Binary search for last index where sorted_values[i] <= target. O(log N)."""
     low, high = 0, len(sorted_values)
     while low < high:
         mid = (low + high) // 2
@@ -40,7 +28,6 @@ def upper_bound(sorted_values: Sequence, target) -> int:
 
 
 def find_date_range(sorted_dates: Sequence, start_date, end_date) -> tuple[int, int] | None:
-    """Map an inclusive date range [start_date, end_date] to array indices [L, R]."""
     if not sorted_dates or start_date > end_date:
         return None
     left = lower_bound(sorted_dates, start_date)
@@ -52,8 +39,6 @@ def find_date_range(sorted_dates: Sequence, start_date, end_date) -> tuple[int, 
 
 @dataclass(frozen=True)
 class StatSummary:
-    """Aggregated statistics over a range of basketball games."""
-
     total: float
     min_val: float
     max_val: float
@@ -82,8 +67,6 @@ class StatSummary:
 
 
 class StatsSegmentTree:
-    """Iterative Segment Tree supporting O(log N) range sum/avg/min/max & updates."""
-
     def __init__(self, values: Sequence[float]) -> None:
         self.n = len(values)
         cap = 1
@@ -92,7 +75,6 @@ class StatsSegmentTree:
         self._cap = cap
         self._tree = [StatSummary.empty()] * (2 * cap)
 
-        # Build bottom-up in O(N)
         for i, v in enumerate(values):
             val = float(v)
             self._tree[cap + i] = StatSummary(total=val, min_val=val, max_val=val, count=1)
@@ -100,7 +82,6 @@ class StatsSegmentTree:
             self._tree[i] = StatSummary.merge(self._tree[2 * i], self._tree[2 * i + 1])
 
     def update(self, index: int, new_value: float) -> None:
-        """Update a single game stat at index in O(log N)."""
         if index < 0 or index >= self.n:
             raise IndexError("Index out of range")
         pos = self._cap + index
@@ -112,7 +93,6 @@ class StatsSegmentTree:
             pos //= 2
 
     def query(self, left: int, right: int) -> StatSummary:
-        """Query sum, average, min, and max over inclusive [left, right] in O(log N)."""
         if self.n == 0 or left < 0 or right >= self.n or left > right:
             raise IndexError("Invalid query range")
         l = self._cap + left
@@ -132,7 +112,6 @@ class StatsSegmentTree:
 
 
 def linear_range_query(values: Sequence[float], left: int, right: int) -> StatSummary:
-    """Naive O(N) linear scan baseline used for complexity comparison."""
     total = 0.0
     min_v = math.inf
     max_v = -math.inf
