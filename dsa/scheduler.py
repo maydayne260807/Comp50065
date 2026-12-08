@@ -1,13 +1,3 @@
-"""Backtracking Tournament Scheduler for Basketball Round-Robin Leagues.
-
-Constraint:
-- Every pair of teams plays once.
-- No team plays more than one game in the same round.
-
-Time Complexity:  O(R^M) worst-case (R = rounds, M = matchups), pruned early.
-Space Complexity: O(M + R * T) for recursion stack and round assignments.
-"""
-
 from __future__ import annotations
 
 from datetime import date, timedelta
@@ -16,7 +6,6 @@ from datetime import date, timedelta
 def generate_round_robin_schedule(
     teams: list[str], start_date: date, rest_days: int = 2
 ) -> dict[str, object]:
-    """Generate a conflict-free round-robin schedule using Backtracking."""
     n = len(teams)
     if n < 2 or n % 2 != 0:
         raise ValueError("Please provide an even number of teams (e.g., 4 or 6).")
@@ -46,7 +35,6 @@ def generate_round_robin_schedule(
                 if backtrack(idx + 1):
                     return True
 
-                # Undo choice (backtrack)
                 rounds[r].pop()
                 busy_in_round[r].remove(home)
                 busy_in_round[r].remove(away)
@@ -75,10 +63,9 @@ def generate_round_robin_schedule(
 
 
 def validate_schedule(fixtures: list[dict[str, object]]) -> bool:
-    """Return True if no team plays twice in the same round."""
     seen: dict[int, set[str]] = {}
     for fx in fixtures:
-        rnd = int(fx["Round"])  # type: ignore[arg-type]
+        rnd = int(fx["Round"])
         home = str(fx["Home Team"])
         away = str(fx["Away Team"])
         busy = seen.setdefault(rnd, set())

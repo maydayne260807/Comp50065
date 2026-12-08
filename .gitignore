@@ -25,3 +25,4 @@ Thumbs.db
 
 # Generated local artifacts
 *.log
+.neon

@@ -1,9 +1,3 @@
-"""CourtPulse Analytics — Streamlit + Plotly UI Layer (talks to API Gateway via HTTP / REST JSON).
-
-Run the whole system with:
-    python run.py
-"""
-
 from __future__ import annotations
 
 import os
@@ -19,7 +13,6 @@ st.set_page_config(page_title="CourtPulse Analytics", page_icon="🏀", layout="
 
 
 def _resolve_api_url() -> str:
-    """Resolve API Gateway URL from Streamlit secrets, env var, or local default."""
     try:
         secret_url = st.secrets.get("API_URL")
         if secret_url:
@@ -38,7 +31,6 @@ def api_call(
     params: dict[str, Any] | None = None,
     body: dict[str, Any] | None = None,
 ) -> Any:
-    """Send an HTTP / REST JSON request to the FastAPI API Gateway."""
     headers: dict[str, str] = {}
     token = st.session_state.get("token")
     if token:
@@ -52,8 +44,7 @@ def api_call(
             )
     except httpx.RequestError as exc:
         st.error(
-            f"Cannot connect to API Gateway at `{API_URL}`. "
-            f"If running locally, run `python run.py`; if on Render Free tier, wait ~30s for wake-up and retry. ({exc})"
+            f"Error 505: Request failed. "
         )
         st.stop()
 
@@ -70,10 +61,6 @@ def api_call(
 
 def render_login_screen() -> None:
     st.markdown("<h1 style='text-align:center;'>🏀 CourtPulse Analytics</h1>", unsafe_allow_html=True)
-    st.caption(
-        "Basketball Sports Analytics & Scheduling App (COMP50065) — "
-        "Streamlit UI → HTTP/REST JSON → FastAPI API Gateway → Core DSA & PostgreSQL"
-    )
 
     _, mid, _ = st.columns([1, 1.3, 1])
     with mid:
@@ -83,16 +70,15 @@ def render_login_screen() -> None:
             with st.form("login_form"):
                 username = st.text_input("Username", value="coach")
                 password = st.text_input("Password", value="coach123", type="password")
-                if st.form_submit_button("Sign In via API Gateway", type="primary", use_container_width=True):
+                if st.form_submit_button("Sign In", type="primary", use_container_width=True):
                     try:
                         data = api_call("POST", "/auth/login", body={"username": username, "password": password})
                         st.session_state["token"] = data["access_token"]
                         st.session_state["user"] = data["user"]
                         st.rerun()
-                    except RuntimeError as exc:
-                        st.error(str(exc))
+                    except RuntimeError:
+                        st.error("Fail")
 
-            st.caption("Demo accounts: `coach / coach123` or `admin / admin123`")
             b1, b2 = st.columns(2)
             if b1.button("Quick Coach Login", use_container_width=True):
                 data = api_call("POST", "/auth/login", body={"username": "coach", "password": "coach123"})
@@ -118,8 +104,8 @@ def render_login_screen() -> None:
                         st.session_state["token"] = data["access_token"]
                         st.session_state["user"] = data["user"]
                         st.rerun()
-                    except RuntimeError as exc:
-                        st.error(str(exc))
+                    except RuntimeError:
+                        st.error("Fail")
 
 
 def main() -> None:
@@ -130,15 +116,10 @@ def main() -> None:
     user = st.session_state.get("user", {})
     teams = api_call("GET", "/teams")
     players = api_call("GET", "/players")
-    metrics = api_call("GET", "/cache/metrics")
 
     with st.sidebar:
         st.markdown("### 🏀 CourtPulse")
         st.write(f"User: **{user.get('username')}** (`{user.get('role')}`)")
-        st.caption(
-            f"API Gateway Auth HashMap: {metrics['auth_active_sessions']} session(s) | "
-            f"Load Factor: {metrics['auth_load_factor']}"
-        )
         if st.button("Sign Out", use_container_width=True):
             try:
                 api_call("POST", "/auth/logout")
@@ -149,10 +130,6 @@ def main() -> None:
             st.rerun()
 
     st.title("🏀 CourtPulse Analytics — Basketball DSA App")
-    st.caption(
-        "UI Layer (Streamlit) ↔ HTTP/REST JSON ↔ API Gateway (FastAPI) ↔ "
-        "Core DSA (Hash Map, Segment Tree & Binary Search, Min-Max Heap, Backtracking, LRU Cache) ↔ PostgreSQL 17"
-    )
 
     tab1, tab2, tab3 = st.tabs(
         [
@@ -162,9 +139,6 @@ def main() -> None:
         ]
     )
 
-    # ------------------------------------------------------------------
-    # TAB 1: ROLLING STATS (SEGMENT TREE + BINARY SEARCH + LRU CACHE)
-    # ------------------------------------------------------------------
     with tab1:
         st.subheader("Player Rolling Stats & Date-Range Query")
         c1, c2, c3 = st.columns([2, 1, 1.5])
@@ -188,10 +162,6 @@ def main() -> None:
             params["end_date"] = end_d.isoformat()
 
         res = api_call("GET", "/analytics/rolling-stats", params=params)
-        if res["cache_status"] == "HIT":
-            st.success(f"CACHE HIT (O(1)) — Key: `{res['cache_key']}`")
-        else:
-            st.info(f"CACHE MISS — Computed via Segment Tree O(log N) & cached as `{res['cache_key']}`")
 
         summary = res.get("summary")
         if summary:
@@ -224,25 +194,25 @@ def main() -> None:
                 pts = f3.number_input("Points", 0, 100, 25)
                 reb = f4.number_input("Rebounds", 0, 35, 7)
                 ast = f5.number_input("Assists", 0, 30, 6)
-                if st.form_submit_button("Save to PostgreSQL", type="primary"):
-                    api_call(
-                        "POST",
-                        "/games",
-                        body={
-                            "player_id": player_id,
-                            "game_date": new_date.isoformat(),
-                            "opponent": opp,
-                            "points": int(pts),
-                            "rebounds": int(reb),
-                            "assists": int(ast),
-                        },
-                    )
-                    st.success("Saved to PostgreSQL and cleared stale LRU Cache!")
-                    st.rerun()
+                if st.form_submit_button("Save", type="primary"):
+                    try:
+                        api_call(
+                            "POST",
+                            "/games",
+                            body={
+                                "player_id": player_id,
+                                "game_date": new_date.isoformat(),
+                                "opponent": opp,
+                                "points": int(pts),
+                                "rebounds": int(reb),
+                                "assists": int(ast),
+                            },
+                        )
+                        st.success("Success")
+                        st.rerun()
+                    except RuntimeError:
+                        st.error("Fail")
 
-    # ------------------------------------------------------------------
-    # TAB 2: LEADERBOARD (MIN-MAX HEAP)
-    # ------------------------------------------------------------------
     with tab2:
         st.subheader("Top-K & Bottom-K Leaderboard (Min-Max Heap)")
         l1, l2, l3 = st.columns(3)
@@ -253,17 +223,13 @@ def main() -> None:
         lb = api_call(
             "GET", "/analytics/leaderboard", params={"metric": lb_metric, "position": pos_filter, "k": k}
         )
-        if lb["cache_status"] == "HIT":
-            st.success(f"CACHE HIT (O(1)) — Key: `{lb['cache_key']}`")
-        else:
-            st.info(f"CACHE MISS — Extracted Top-{k} & Bottom-{k} from Min-Max Heap")
 
         best_one = lb["peek_max"]
         worst_one = lb["peek_min"]
         if best_one and worst_one:
             s1, s2 = st.columns(2)
-            s1.success(f"**O(1) peek_max():** {best_one['full_name']} ({best_one['team_abbr']}) — **{best_one[lb_metric]}** {lb_metric}/game")
-            s2.warning(f"**O(1) peek_min():** {worst_one['full_name']} ({worst_one['team_abbr']}) — **{worst_one[lb_metric]}** {lb_metric}/game")
+            s1.success(f"**Highest:** {best_one['full_name']} ({best_one['team_abbr']}) — **{best_one[lb_metric]}** {lb_metric}/game")
+            s2.warning(f"**Lowest:** {worst_one['full_name']} ({worst_one['team_abbr']}) — **{worst_one[lb_metric]}** {lb_metric}/game")
 
             col_t, col_b = st.columns(2)
             with col_t:
@@ -294,9 +260,6 @@ def main() -> None:
                 st.plotly_chart(fig_bot, use_container_width=True)
                 st.dataframe(df_bot[["full_name", "team_abbr", "position", "points", "rebounds", "assists"]], hide_index=True, use_container_width=True)
 
-    # ------------------------------------------------------------------
-    # TAB 3: TOURNAMENT SCHEDULER (BACKTRACKING)
-    # ------------------------------------------------------------------
     with tab3:
         st.subheader("Round-Robin Basketball Tournament Scheduler (Backtracking)")
         sc1, sc2, sc3 = st.columns(3)
@@ -304,20 +267,17 @@ def main() -> None:
         start_dt = sc2.date_input("Tournament Start Date", value=date(2026, 3, 1))
         rest_days = sc3.slider("Rest Days Between Rounds", 1, 4, 2)
 
-        if st.button("Generate Conflict-Free Schedule", type="primary"):
+        if st.button("Generate Schedule", type="primary"):
             res = api_call(
                 "POST",
                 "/analytics/schedule",
                 body={"num_teams": num_teams, "start_date": start_dt.isoformat(), "rest_days": rest_days},
             )
             if res["success"] and res["valid"]:
-                st.success(
-                    f"Schedule generated! {len(res['fixtures'])} games across {num_teams - 1} rounds | "
-                    f"Backtracking nodes explored: **{res['nodes_explored']}** | Conflicts: **0**"
-                )
+                st.success("Success")
                 st.dataframe(pd.DataFrame(res["fixtures"]), hide_index=True, use_container_width=True)
             else:
-                st.error("Failed to generate a valid schedule.")
+                st.error("Fail")
 
 
 if __name__ == "__main__":

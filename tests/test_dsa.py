@@ -1,5 +1,3 @@
-"""Unit tests for all 5 core DSA modules in CourtPulse Analytics."""
-
 from __future__ import annotations
 
 import random
@@ -21,12 +19,10 @@ def test_simple_hash_map_auth_sessions() -> None:
     assert len(hm) == 2
     assert hm.get("tok_1")["username"] == "coach"
 
-    # Update existing token
     hm.put("tok_1", {"username": "coach", "role": "ADMIN"})
     assert len(hm) == 2
     assert hm.get("tok_1")["role"] == "ADMIN"
 
-    # Delete token on logout
     assert hm.delete("tok_1") is True
     assert hm.get("tok_1") is None
     assert hm.delete("missing") is False
@@ -36,8 +32,8 @@ def test_lru_cache_eviction_and_hit_rate() -> None:
     cache = LRUCache(capacity=2)
     cache.put("a", 10)
     cache.put("b", 20)
-    assert cache.get("a") == 10  # 'a' becomes MRU, 'b' is LRU
-    evicted = cache.put("c", 30)  # evicts 'b'
+    assert cache.get("a") == 10
+    evicted = cache.put("c", 30)
     assert evicted == "b"
     assert cache.get("b") is None
     assert cache.keys_mru_to_lru() == ["c", "a"]
@@ -56,7 +52,6 @@ def test_binary_search_and_segment_tree() -> None:
     tree = StatsSegmentTree(values)
     assert tree.query(1, 4) == linear_range_query(values, 1, 4)
 
-    # Test O(log N) update
     tree.update(2, 40.0)
     values[2] = 40.0
     assert tree.query(0, 5) == linear_range_query(values, 0, 5)
@@ -79,7 +74,7 @@ def test_backtracking_scheduler_valid_round_robin() -> None:
     result = generate_round_robin_schedule(teams, start_date=date(2026, 3, 1), rest_days=2)
     assert result["success"] is True
     fixtures = result["fixtures"]
-    assert len(fixtures) == 15  # C(6, 2) = 15 games
+    assert len(fixtures) == 15
     assert validate_schedule(fixtures) is True
 
     with pytest.raises(ValueError):

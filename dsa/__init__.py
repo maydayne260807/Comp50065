@@ -1,5 +1,3 @@
-"""Core Pure Python Data Structures and Algorithms for CourtPulse Analytics."""
-
 from dsa.hash_map import SimpleHashMap
 from dsa.lru_cache import LRUCache
 from dsa.min_max_heap import MinMaxHeap
